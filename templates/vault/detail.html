@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}View Secret{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto mt-10">
+  <div class="bg-gray-800 rounded-xl p-8 shadow-2xl">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-3xl font-bold text-teal-400">🔐 {{ secret.title }}</h2>
+      <span class="text-xs px-3 py-1 rounded-full bg-teal-800 text-teal-200">
+        {{ secret.get_category_display }}
+      </span>
+    </div>
+
+    <div class="bg-gray-900 rounded-lg p-4 mb-6">
+      <label class="block text-gray-400 text-sm mb-2">Secret Value</label>
+      <div class="flex items-center gap-3">
+        <input type="password" id="secretValue" value="{{ value }}" readonly
+          class="flex-1 bg-transparent text-teal-300 font-mono text-sm focus:outline-none">
+        <button onclick="toggleVisibility()"
+          class="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded text-sm transition">
+          👁
+        </button>
+        <button onclick="copySecret()"
+          class="bg-teal-700 hover:bg-teal-600 px-3 py-2 rounded text-sm transition">
+          📋 Copy
+        </button>
+      </div>
+    </div>
+
+    <div class="text-gray-400 text-sm mb-6">
+      <p>📅 Created: {{ secret.created_at|date:"M d, Y H:i" }}</p>
+      <p>🔄 Updated: {{ secret.updated_at|date:"M d, Y H:i" }}</p>
+      <p class="text-green-400 mt-2">✅ Stored with AES-256 encryption</p>
+    </div>
+
+    <!-- Share Button -->
+    <div class="mb-4">
+      <a href="{% url 'create_share_link' secret.pk %}"
+        class="w-full block text-center bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 rounded-lg transition">
+        🔗 Generate Share Link (24hrs)
+      </a>
+    </div>
+
+    <div class="flex gap-3">
+      <a href="{% url 'vault_home' %}"
+        class="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 rounded-lg transition text-center">
+        ← Back
+      </a>
+      <a href="{% url 'delete_secret' secret.pk %}"
+        class="flex-1 bg-red-800 hover:bg-red-700 text-white font-bold py-3 rounded-lg transition text-center">
+        🗑 Delete
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleVisibility() {
+  const input = document.getElementById('secretValue');
+  input.type = input.type === 'password' ? 'text' : 'password';
+}
+function copySecret() {
+  const input = document.getElementById('secretValue');
+  navigator.clipboard.writeText(input.value);
+  alert('Secret copied to clipboard!');
+}
+</script>
+{% endblock %}

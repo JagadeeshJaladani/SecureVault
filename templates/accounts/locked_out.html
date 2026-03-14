@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Account Locked{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-20 text-center">
+  <p class="text-8xl mb-6">🔒</p>
+  <h2 class="text-3xl font-bold text-red-400 mb-3">Account Locked!</h2>
+  <p class="text-gray-400 mb-2">Too many failed login attempts.</p>
+  <p class="text-gray-500 mb-6">Please try again after <span class="text-yellow-400 font-bold">1 hour</span>.</p>
+  <div class="bg-gray-800 rounded-lg p-4 text-left text-sm text-gray-400">
+    <p class="mb-1">🛡️ This is a security feature to protect your account.</p>
+    <p>📧 If you need help, contact support.</p>
+  </div>
+</div>
+{% endblock %}

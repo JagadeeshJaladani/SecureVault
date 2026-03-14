@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}My Vault{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-8">
+  <h1 class="text-3xl font-bold text-teal-400">🔐 My Vault</h1>
+  <a href="{% url 'create_secret' %}"
+     class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-6 py-3 rounded-lg transition duration-200">
+    + Add Secret
+  </a>
+</div>
+
+{% if secrets %}
+  <div class="grid gap-4">
+    {% for secret in secrets %}
+    <div class="bg-gray-800 rounded-xl p-6 flex justify-between items-center shadow-lg hover:bg-gray-750 transition">
+      <div>
+        <div class="flex items-center gap-3 mb-1">
+          <h3 class="text-lg font-bold text-white">{{ secret.title }}</h3>
+          <span class="text-xs px-2 py-1 rounded-full
+            {% if secret.category == 'password' %}bg-blue-800 text-blue-200
+            {% elif secret.category == 'api_key' %}bg-purple-800 text-purple-200
+            {% elif secret.category == 'note' %}bg-yellow-800 text-yellow-200
+            {% else %}bg-gray-600 text-gray-200{% endif %}">
+            {{ secret.get_category_display }}
+          </span>
+        </div>
+        <p class="text-gray-400 text-sm">Added {{ secret.created_at|date:"M d, Y" }}</p>
+      </div>
+      <div class="flex gap-3">
+        <a href="{% url 'view_secret' secret.pk %}"
+           class="bg-teal-700 hover:bg-teal-600 text-white px-4 py-2 rounded-lg text-sm transition">
+          👁 View
+        </a>
+        <a href="{% url 'delete_secret' secret.pk %}"
+           class="bg-red-800 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm transition">
+          🗑 Delete
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+{% else %}
+  <div class="text-center mt-20">
+    <p class="text-6xl mb-4">🔒</p>
+    <h2 class="text-2xl font-bold text-gray-400 mb-2">Your vault is empty</h2>
+    <p class="text-gray-500 mb-6">Add your first secret to get started</p>
+    <a href="{% url 'create_secret' %}"
+       class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-8 py-3 rounded-lg transition">
+      + Add Your First Secret
+    </a>
+  </div>
+{% endif %}
+{% endblock %}
