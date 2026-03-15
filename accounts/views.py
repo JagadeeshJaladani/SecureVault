@@ -5,6 +5,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from django_ratelimit.decorators import ratelimit
 import qrcode, io, base64
 from .forms import RegisterForm
+from vault.emails import send_lockout_email
 
 @ratelimit(key='ip', rate='5/m', method='POST', block=True)
 def register_view(request):

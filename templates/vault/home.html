@@ -2,54 +2,165 @@
 {% block title %}My Vault{% endblock %}
 
 {% block content %}
-<div class="flex justify-between items-center mb-8">
-  <h1 class="text-3xl font-bold text-teal-400">🔐 My Vault</h1>
-  <a href="{% url 'create_secret' %}"
-     class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-6 py-3 rounded-lg transition duration-200">
-    + Add Secret
-  </a>
-</div>
+<style>
+  .vault-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=1920&q=80');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    z-index: 0;
+  }
+  .vault-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.88);
+    z-index: 1;
+  }
+  .vault-content {
+    position: relative;
+    z-index: 2;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 15px rgba(20, 184, 166, 0.2); }
+    50% { box-shadow: 0 0 30px rgba(20, 184, 166, 0.5); }
+  }
+  @keyframes headerGlow {
+    0%, 100% { text-shadow: 0 0 20px rgba(20, 184, 166, 0.3); }
+    50% { text-shadow: 0 0 40px rgba(20, 184, 166, 0.8); }
+  }
+  .secret-card {
+    background: linear-gradient(135deg, rgba(31,41,55,0.92), rgba(17,24,39,0.95));
+    border: 1px solid rgba(20, 184, 166, 0.15);
+    transition: all 0.3s ease;
+    animation: fadeInUp 0.5s ease forwards;
+    backdrop-filter: blur(10px);
+  }
+  .secret-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(20, 184, 166, 0.5);
+    box-shadow: 0 10px 30px rgba(20, 184, 166, 0.25);
+  }
+  .view-btn {
+    background: linear-gradient(135deg, #0f766e, #0e7490);
+    transition: all 0.3s ease;
+  }
+  .view-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(20, 184, 166, 0.4);
+  }
+  .delete-btn {
+    background: linear-gradient(135deg, #991b1b, #7f1d1d);
+    transition: all 0.3s ease;
+  }
+  .delete-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(239, 68, 68, 0.4);
+  }
+  .add-btn {
+    background: linear-gradient(135deg, #0d9488, #0891b2);
+    transition: all 0.3s ease;
+  }
+  .add-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(20, 184, 166, 0.4);
+  }
+  .vault-title {
+    animation: headerGlow 3s ease-in-out infinite;
+  }
+  .stats-bar {
+    background: rgba(20, 184, 166, 0.1);
+    border: 1px solid rgba(20, 184, 166, 0.2);
+    backdrop-filter: blur(10px);
+  }
+</style>
 
-{% if secrets %}
-  <div class="grid gap-4">
-    {% for secret in secrets %}
-    <div class="bg-gray-800 rounded-xl p-6 flex justify-between items-center shadow-lg hover:bg-gray-750 transition">
-      <div>
-        <div class="flex items-center gap-3 mb-1">
-          <h3 class="text-lg font-bold text-white">{{ secret.title }}</h3>
-          <span class="text-xs px-2 py-1 rounded-full
-            {% if secret.category == 'password' %}bg-blue-800 text-blue-200
-            {% elif secret.category == 'api_key' %}bg-purple-800 text-purple-200
-            {% elif secret.category == 'note' %}bg-yellow-800 text-yellow-200
-            {% else %}bg-gray-600 text-gray-200{% endif %}">
-            {{ secret.get_category_display }}
-          </span>
-        </div>
-        <p class="text-gray-400 text-sm">Added {{ secret.created_at|date:"M d, Y" }}</p>
-      </div>
-      <div class="flex gap-3">
-        <a href="{% url 'view_secret' secret.pk %}"
-           class="bg-teal-700 hover:bg-teal-600 text-white px-4 py-2 rounded-lg text-sm transition">
-          👁 View
-        </a>
-        <a href="{% url 'delete_secret' secret.pk %}"
-           class="bg-red-800 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm transition">
-          🗑 Delete
-        </a>
-      </div>
+<!-- Background -->
+<div class="vault-bg"></div>
+<div class="vault-overlay"></div>
+
+<!-- Content -->
+<div class="vault-content">
+
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-8">
+    <div>
+      <h1 class="vault-title text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-cyan-400">
+        🔐 My Vault
+      </h1>
+      <p class="text-gray-400 text-sm mt-1">
+        🛡️ <span class="text-teal-400 font-semibold">{{ secrets|length }}</span>
+        secret{{ secrets|length|pluralize }} stored — AES-256 encrypted
+      </p>
     </div>
-    {% endfor %}
-  </div>
-
-{% else %}
-  <div class="text-center mt-20">
-    <p class="text-6xl mb-4">🔒</p>
-    <h2 class="text-2xl font-bold text-gray-400 mb-2">Your vault is empty</h2>
-    <p class="text-gray-500 mb-6">Add your first secret to get started</p>
-    <a href="{% url 'create_secret' %}"
-       class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-8 py-3 rounded-lg transition">
-      + Add Your First Secret
+    <a href="{% url 'create_secret' %}" class="add-btn text-white font-bold px-6 py-3 rounded-xl">
+      ➕ Add Secret
     </a>
   </div>
-{% endif %}
+
+  <!-- Stats bar -->
+  {% if secrets %}
+  <div class="stats-bar rounded-2xl px-6 py-3 mb-6 flex gap-6 text-sm">
+    <span class="text-gray-400">
+      🔑 Passwords:
+      <span class="text-blue-300 font-bold">
+        {% with secrets|length as total %}{{ secrets|dictsort:"category"|length }}{% endwith %}
+      </span>
+    </span>
+    <span class="text-gray-400">🔒 All encrypted with <span class="text-teal-400 font-bold">AES-256</span></span>
+    <span class="text-gray-400">📋 Total: <span class="text-teal-400 font-bold">{{ secrets|length }}</span></span>
+  </div>
+  {% endif %}
+
+  {% if secrets %}
+    <div class="grid gap-4">
+      {% for secret in secrets %}
+      <div class="secret-card rounded-2xl p-6 flex justify-between items-center">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <h3 class="text-lg font-bold text-white">{{ secret.title }}</h3>
+            <span class="text-xs px-3 py-1 rounded-full font-semibold
+              {% if secret.category == 'password' %}bg-blue-900 text-blue-300 border border-blue-700
+              {% elif secret.category == 'api_key' %}bg-purple-900 text-purple-300 border border-purple-700
+              {% elif secret.category == 'note' %}bg-yellow-900 text-yellow-300 border border-yellow-700
+              {% else %}bg-gray-700 text-gray-300 border border-gray-600{% endif %}">
+              {{ secret.get_category_display }}
+            </span>
+          </div>
+          <p class="text-gray-500 text-sm">📅 Added {{ secret.created_at|date:"M d, Y" }}</p>
+        </div>
+        <div class="flex gap-3">
+          <a href="{% url 'view_secret' secret.pk %}"
+             class="view-btn text-white px-4 py-2 rounded-xl text-sm font-semibold">
+            👁️ View
+          </a>
+          <a href="{% url 'delete_secret' secret.pk %}"
+             class="delete-btn text-white px-4 py-2 rounded-xl text-sm font-semibold">
+            🗑️ Delete
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  {% else %}
+    <div class="text-center mt-20">
+      <p class="text-8xl mb-6">🔒</p>
+      <h2 class="text-2xl font-bold text-gray-400 mb-2">Your vault is empty</h2>
+      <p class="text-gray-500 mb-6">Add your first secret to get started</p>
+      <a href="{% url 'create_secret' %}"
+         class="add-btn inline-block text-white font-bold px-8 py-3 rounded-xl">
+        ➕ Add Your First Secret
+      </a>
+    </div>
+  {% endif %}
+
+</div>
 {% endblock %}

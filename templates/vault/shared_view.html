@@ -2,50 +2,130 @@
 {% block title %}Shared Secret{% endblock %}
 
 {% block content %}
-<div class="max-w-lg mx-auto mt-10">
-  <div class="bg-gray-800 rounded-xl p-8 shadow-2xl">
-    <div class="bg-yellow-900 border border-yellow-600 rounded-lg p-3 mb-6 text-sm text-yellow-200">
-      👁 You are viewing this as a <strong>Viewer</strong> — read only access
-    </div>
+<style>
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(234, 179, 8, 0.3); }
+    50% { box-shadow: 0 0 40px rgba(234, 179, 8, 0.6); }
+  }
+  .fade-in-up { animation: fadeInUp 0.6s ease forwards; }
+  .float-icon { animation: float 3s ease-in-out infinite; }
+  .glow-card { animation: glow 3s ease-in-out infinite; }
+  .card-bg {
+    background: linear-gradient(135deg, rgba(31,41,55,0.95), rgba(17,24,39,0.98));
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(234, 179, 8, 0.2);
+  }
+  .secret-box {
+    background: rgba(17, 24, 39, 0.8);
+    border: 1px solid rgba(20, 184, 166, 0.3);
+    transition: all 0.3s ease;
+  }
+  .action-btn { transition: all 0.3s ease; }
+  .action-btn:hover { transform: translateY(-2px); }
+  .particles {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: rise linear infinite;
+    background: rgba(234, 179, 8, 0.3);
+  }
+  @keyframes rise {
+    0% { bottom: -10px; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { bottom: 100%; opacity: 0; }
+  }
+</style>
 
-    <div class="flex justify-between items-center mb-6">
-      <h2 class="text-3xl font-bold text-teal-400">🔐 {{ secret.title }}</h2>
-      <span class="text-xs px-3 py-1 rounded-full bg-teal-800 text-teal-200">
+<div class="particles">
+  <div class="particle" style="left:10%;width:3px;height:3px;animation-duration:8s;animation-delay:0s;"></div>
+  <div class="particle" style="left:30%;width:5px;height:5px;animation-duration:12s;animation-delay:2s;"></div>
+  <div class="particle" style="left:60%;width:4px;height:4px;animation-duration:11s;animation-delay:3s;"></div>
+  <div class="particle" style="left:85%;width:3px;height:3px;animation-duration:7s;animation-delay:0.5s;"></div>
+</div>
+
+<div class="relative z-10 flex items-center justify-center min-h-[80vh] py-8">
+  <div class="w-full max-w-lg fade-in-up">
+
+    <div class="text-center mb-6">
+      <div class="float-icon text-7xl mb-3">👁️</div>
+      <h1 class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-400">
+        {{ secret.title }}
+      </h1>
+      <span class="inline-block mt-2 text-xs px-4 py-1 rounded-full bg-teal-800/60 text-teal-300 border border-teal-700">
         {{ secret.get_category_display }}
       </span>
     </div>
 
-    <div class="bg-gray-900 rounded-lg p-4 mb-6">
-      <label class="block text-gray-400 text-sm mb-2">Secret Value</label>
-      <div class="flex items-center gap-3">
-        <input type="password" id="secretValue" value="{{ value }}" readonly
-          class="flex-1 bg-transparent text-teal-300 font-mono text-sm focus:outline-none">
-        <button onclick="toggleVisibility()"
-          class="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded text-sm transition">
-          👁
-        </button>
-        <button onclick="copySecret()"
-          class="bg-teal-700 hover:bg-teal-600 px-3 py-2 rounded text-sm transition">
-          📋 Copy
-        </button>
-      </div>
-    </div>
+    <div class="card-bg rounded-2xl p-8 glow-card">
 
-    <p class="text-gray-500 text-sm text-center">
-      🔒 This link will expire automatically after 24 hours
-    </p>
+      <!-- Viewer badge -->
+      <div class="bg-yellow-900/40 border border-yellow-600/50 rounded-xl p-3 mb-6 text-sm text-yellow-200 flex items-center gap-2">
+        👁️ You are viewing as a <strong>Viewer</strong> — read only access
+      </div>
+
+      <!-- Secret Value -->
+      <div class="secret-box rounded-xl p-4 mb-6">
+        <label class="block text-gray-400 text-xs font-semibold mb-3 uppercase tracking-wider">
+          🔑 Secret Value
+        </label>
+        <div class="flex items-center gap-3">
+          <input type="password" id="secretValue" value="{{ value }}" readonly
+            class="flex-1 bg-transparent text-teal-300 font-mono text-sm focus:outline-none">
+          <button onclick="toggleVisibility()" id="toggleBtn"
+            class="action-btn bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded-lg text-sm">
+            👁️
+          </button>
+          <button onclick="copySecret()"
+            class="action-btn bg-teal-700 hover:bg-teal-600 px-3 py-2 rounded-lg text-sm">
+            📋
+          </button>
+        </div>
+        <div id="copySuccess" style="display:none;" class="text-teal-400 text-xs mt-2">
+          ✅ Copied!
+        </div>
+      </div>
+
+      <p class="text-gray-500 text-sm text-center">
+        🔒 This link will expire automatically after 24 hours
+      </p>
+
+    </div>
+    <p class="text-center text-gray-600 text-xs mt-4">🛡️ SecureVault — Secure sharing</p>
   </div>
 </div>
 
 <script>
 function toggleVisibility() {
   const input = document.getElementById('secretValue');
-  input.type = input.type === 'password' ? 'text' : 'password';
+  const btn = document.getElementById('toggleBtn');
+  if (input.type === 'password') {
+    input.type = 'text';
+    btn.textContent = '🙈';
+  } else {
+    input.type = 'password';
+    btn.textContent = '👁️';
+  }
 }
 function copySecret() {
   const input = document.getElementById('secretValue');
   navigator.clipboard.writeText(input.value);
-  alert('Copied!');
+  const success = document.getElementById('copySuccess');
+  success.style.display = 'block';
+  setTimeout(() => { success.style.display = 'none'; }, 2000);
 }
 </script>
 {% endblock %}

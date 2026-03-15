@@ -5,41 +5,104 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}SecureVault{% endblock %}</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes navSlideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .nav-animate { animation: navSlideDown 0.5s ease forwards; }
+    .nav-link {
+      position: relative;
+      transition: all 0.3s ease;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 2px;
+      background: #14b8a6;
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+    .nav-link:hover { color: #14b8a6; }
+    .logo-glow {
+      transition: all 0.3s ease;
+    }
+    .logo-glow:hover {
+      text-shadow: 0 0 20px rgba(20, 184, 166, 0.8);
+      transform: scale(1.05);
+    }
+    .logout-btn {
+      transition: all 0.3s ease;
+    }
+    .logout-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(239, 68, 68, 0.4);
+    }
+    .create-btn {
+      background: linear-gradient(135deg, #0d9488, #0891b2);
+      transition: all 0.3s ease;
+    }
+    .create-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(20, 184, 166, 0.4);
+    }
+    .nav-bg {
+      background: linear-gradient(135deg, rgba(17,24,39,0.98), rgba(31,41,55,0.98));
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(20, 184, 166, 0.2);
+    }
+    .message-animate {
+      animation: fadeIn 0.5s ease forwards;
+    }
+  </style>
 </head>
 <body class="bg-gray-900 text-white min-h-screen">
 
   <!-- NAVBAR -->
-  <nav class="bg-gray-800 border-b border-gray-700 px-6 py-3 flex items-center justify-between">
-    
+  <nav class="nav-bg px-6 py-4 flex items-center justify-between nav-animate sticky top-0 z-50">
+
     <!-- Logo -->
-    <a href="/vault/" class="text-xl font-bold text-teal-400 flex items-center gap-2">
+    <a href="/vault/" class="logo-glow text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-cyan-400 flex items-center gap-2">
       🔐 SecureVault
     </a>
 
     <!-- Nav Links -->
     {% if user.is_authenticated %}
-    <div class="flex items-center gap-4">
-      <a href="/vault/" class="text-gray-300 hover:text-teal-400 transition font-medium">
+    <div class="flex items-center gap-5">
+
+      <a href="/vault/" class="nav-link text-gray-300 font-medium text-sm">
         🏠 Home
       </a>
-      <a href="/vault/create/" class="bg-teal-500 hover:bg-teal-600 text-white px-4 py-2 rounded-lg transition font-medium">
+
+      <a href="/vault/create/" class="create-btn text-white px-4 py-2 rounded-xl font-semibold text-sm">
         ➕ Create Secret
       </a>
+
       {% if user.is_staff %}
-      <a href="/admin/" class="text-gray-300 hover:text-yellow-400 transition font-medium">
+      <a href="/admin/" class="nav-link text-gray-300 font-medium text-sm">
         ⚙️ Admin
       </a>
-      <a href="/admin/audit/auditlog/" class="text-gray-300 hover:text-purple-400 transition font-medium">
+      <a href="/admin/audit/auditlog/" class="nav-link text-gray-300 font-medium text-sm">
         📋 Audit Logs
       </a>
       {% endif %}
-      <span class="text-gray-500 text-sm">{{ user.email }}</span>
+
+      <span class="text-gray-600 text-xs border border-gray-700 px-3 py-1 rounded-full">
+        {{ user.email }}
+      </span>
+
       <form method="post" action="/accounts/logout/" style="display:inline;">
-  {% csrf_token %}
-  <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition font-medium cursor-pointer">
-    🚪 Logout
-  </button>
-</form>
+        {% csrf_token %}
+        <button type="submit" class="logout-btn bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl font-semibold text-sm cursor-pointer">
+          🚪 Logout
+        </button>
+      </form>
+
     </div>
     {% endif %}
 
@@ -49,8 +112,8 @@
   {% if messages %}
   <div class="max-w-4xl mx-auto mt-4 px-4">
     {% for message in messages %}
-    <div class="bg-teal-800 border border-teal-600 text-teal-100 px-4 py-3 rounded-lg mb-2">
-      {{ message }}
+    <div class="message-animate bg-teal-900/60 border border-teal-600/50 text-teal-100 px-4 py-3 rounded-xl mb-2 flex items-center gap-2">
+      ✅ {{ message }}
     </div>
     {% endfor %}
   </div>
